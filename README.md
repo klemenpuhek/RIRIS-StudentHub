@@ -177,3 +177,17 @@ Podrobna specifikacija projekta se nahaja v mapi [`docs/`](docs/):
 - [04 – Arhitektura in tehnološki sklad](docs/04-arhitektura-in-tehnoloski-sklad.md) — Arhitekturni vzorci in izbire
 - [05 – Uporabniške zgodbe](docs/05-uporabniske-zgodbe.md) — Sprejemni kriteriji in scenariji
 - [06 – Wireframes](docs/06-wireframe.md) — Žični modeli uporabniškega vmesnika
+
+## CI/CD in javna namestitev
+
+[![StudentHub CI/CD](https://github.com/klemenpuhek/RIRIS-StudentHub/actions/workflows/ci-cd.yml/badge.svg?branch=main&event=push)](https://github.com/klemenpuhek/RIRIS-StudentHub/actions/workflows/ci-cd.yml)
+
+[Javna aplikacija StudentHub](https://studenthub-klemen.pages.dev)
+
+GitHub Actions zažene preverjanja ob pull requestu v `main` in ob potisku na `main`.
+
+- **Lint** preveri frontend z ESLintom in backend z `dotnet format`.
+- **Build** sestavi frontend z Vite in pripravi backend z `dotnet publish`. Odvisnosti pnpm in NuGet predpomni, rezultat gradnje pa shrani v dva artefakta.
+- **Test** izvede 8 testov Vitest in 8 testov xUnit ter shrani poročili o pokritosti kot artefakta.
+- **Publish image** iz backend artefakta pripravi Docker sliko in jo objavi v GitHub Container Registry.
+- **Deploy** sproži namestitev te slike na Renderju in objavi frontend artefakt na Cloudflare Pages. Objava se izvede samo ob potisku na `main` po uspešnih preverjanjih in uporablja GitHub okolje `production`.
