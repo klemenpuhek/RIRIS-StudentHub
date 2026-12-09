@@ -26,3 +26,8 @@ timeout = 30
 command = "cmd.exe"
 args = ["/d", "/c", "npx.cmd", "--yes", "@playwright/mcp@latest", "--headless", "--isolated", "--executable-path", "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"]
 startup_timeout_sec = 60
+
+[mcp_servers.studenthub]
+command = "node"
+args = ["--env-file=mcp-server/.env", "mcp-server/dist/index.js"]
+startup_timeout_sec = 60

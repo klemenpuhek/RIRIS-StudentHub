@@ -66,3 +66,5 @@ TestResults/
 
 /frontend/coverage/
 /backend/tests/StudentHubAPI.Tests/TestResults/
+
+/mcp-server/.env
