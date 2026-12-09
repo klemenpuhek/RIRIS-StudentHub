@@ -14,6 +14,7 @@ public static class MaterialEndpoints
     public static IEndpointRouteBuilder MapMaterialEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/courses/{courseId:int}/materials").RequireAuthorization();
+        group.MapMaterialCommentEndpoints();
 
         group.MapGet("/", async (int courseId, ClaimsPrincipal user, MaterialHandler handler, CancellationToken ct) =>
         {
