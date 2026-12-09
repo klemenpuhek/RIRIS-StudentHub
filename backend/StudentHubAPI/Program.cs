@@ -19,6 +19,7 @@ builder.Services.AddScoped<AuthHandler>();
 builder.Services.AddScoped<AcademicHandler>();
 builder.Services.AddScoped<UserProfileHandler>();
 builder.Services.AddScoped<MaterialHandler>();
+builder.Services.AddScoped<MaterialCommentHandler>();
 builder.Services.AddScoped<ModerationHandler>();
 builder.Services.AddScoped<QaHandler>();
 builder.Services.AddScoped<CalendarHandler>();

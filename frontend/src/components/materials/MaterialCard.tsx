@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { FileDown, Trash2, FileText, Clock, CheckCircle2, XCircle, RotateCcw } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { StarRating } from './StarRating'
+import { MaterialComments } from './MaterialComments'
 import type { Material } from '../../models/material'
 import type { MaterialStatus } from '../../models/moderation'
 import { useAuthStore } from '../../stores/authStore'
@@ -222,6 +223,8 @@ export const MaterialCard = ({ material, isModerator = false }: MaterialCardProp
           </div>
         </div>
       )}
+      <MaterialComments key={`${material.courseId}/${material.id}/${user?.id}`}
+        courseId={material.courseId} materialId={material.id} />
     </div>
   )
 }
