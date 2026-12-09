@@ -1,0 +1,11 @@
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f"]],
+    decision = "forbidden",
+    justification = "Za oddajo sprememb uporabi navaden push na delovno vejo.",
+)
+
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "Množično brisanje lahko odstrani lokalne spremembe.",
+)
