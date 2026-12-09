@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react'
-import { ChevronRight, Folder, Search } from 'lucide-react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { ChevronRight, Folder, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAcademicStore } from '../../stores/academicStore'
 import type { Faculty, Program, Course } from '../../models/academic'
@@ -25,6 +25,8 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<Course[]>([])
   const [isSearching, setIsSearching] = useState(false)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const searchVersion = useRef(0)
 
   const [localSelection, setLocalSelection] = useState<number[]>([])
   const draftSelection = new Set(preselectedCourseIds ?? localSelection)
@@ -34,6 +36,8 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
   }, [fetchFaculties])
 
   useEffect(() => {
+    if (mode !== 'select') return
+
     const delayDebounceFn = setTimeout(async () => {
       if (searchQuery.trim().length >= 3) {
         setIsSearching(true)
@@ -51,7 +55,35 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
     }, 400)
 
     return () => clearTimeout(delayDebounceFn)
-  }, [searchQuery, searchCourses, step])
+  }, [mode, searchQuery, searchCourses, step])
+
+  useEffect(() => {
+    if (mode !== 'browse' || searchQuery.trim().length < 3) return
+
+    const version = searchVersion.current
+    let active = true
+    const isCurrent = () => active && version === searchVersion.current
+    const timer = setTimeout(async () => {
+      if (!isCurrent()) return
+      setIsSearching(true)
+      setStep('search')
+      const results = await searchCourses(searchQuery)
+      if (!isCurrent()) return
+      setSearchResults(results)
+      setIsSearching(false)
+    }, 400)
+
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [mode, searchQuery, searchCourses])
+
+  const invalidateCatalogSearch = () => {
+    searchVersion.current += 1
+    setSearchResults([])
+    setIsSearching(false)
+  }
 
   const toggleCourse = (id: number) => {
     if (mode !== 'select') return
@@ -67,6 +99,7 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
   }
 
   const navigateTo = (targetStep: Step) => {
+    if (mode === 'browse') invalidateCatalogSearch()
     setSearchQuery('')
     if (targetStep === 'faculty') {
       setSelectedFaculty(null)
@@ -84,6 +117,23 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
       setSelectedSemester(null)
     }
     setStep(targetStep)
+  }
+
+  const changeSearchQuery = (query: string) => {
+    if (mode === 'browse') {
+      if (step === 'search' && query.trim().length < 3) {
+        navigateTo('faculty')
+      } else {
+        invalidateCatalogSearch()
+        if (step === 'search') setIsSearching(true)
+      }
+    }
+    setSearchQuery(query)
+  }
+
+  const clearCatalogSearch = () => {
+    navigateTo('faculty')
+    searchInput.current?.focus()
   }
 
   const handleFacultyClick = (faculty: Faculty) => {
@@ -176,8 +226,9 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
     )
   }
 
-  const renderCard = (title: string, subtitle: string, onClick: () => void, icon: React.ReactNode) => (
+  const renderCard = (key: string | number, title: string, subtitle: string, onClick: () => void, icon: React.ReactNode) => (
     <div 
+      key={key}
       onClick={onClick}
       className="bg-surface border border-border p-4 hover:border-primary/50 hover:bg-gray-50 transition-all cursor-pointer flex items-start gap-4 group"
     >
@@ -251,12 +302,23 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
           <Search size={18} className="text-text-muted" />
         </div>
         <input
+          ref={searchInput}
           type="text"
           placeholder="Iskanje predmetov (vsaj 3 znaki)..."
           value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className="w-full h-11 pl-10 pr-4 bg-surface border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-shadow text-text-main rounded-sm text-sm"
+          onChange={e => changeSearchQuery(e.target.value)}
+          className={`w-full h-11 pl-10 ${mode === 'browse' ? 'pr-12' : 'pr-4'} bg-surface border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-shadow text-text-main rounded-sm text-sm`}
         />
+        {mode === 'browse' && searchQuery !== '' && (
+          <button
+            type="button"
+            aria-label="Počisti iskanje"
+            onClick={clearCatalogSearch}
+            className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-sm text-text-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {renderBreadcrumbs()}
@@ -274,6 +336,7 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
       ) : step === 'faculty' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {faculties.map(f => renderCard(
+            f.id,
             f.name, 
             f.university || 'Univerza', 
             () => handleFacultyClick(f),
@@ -286,6 +349,7 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
             <div className="col-span-full py-8 text-center text-text-muted">Ni najdenih smeri.</div>
           ) : (
             availablePrograms.map(p => renderCard(
+              p.id,
               p.name,
               `${p.level}. stopnja${p.durationYears ? ` • ${p.durationYears} let` : ''}`,
               () => handleProgramClick(p),
@@ -299,6 +363,7 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
             <div className="col-span-full py-8 text-center text-text-muted">Ni najdenih letnikov za to smer.</div>
           ) : (
             availableYears.map(y => renderCard(
+              y,
               `${y}. letnik`,
               selectedProgram?.name || '',
               () => { setSelectedYear(y); setStep('semester') },
@@ -312,6 +377,7 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
             <div className="col-span-full py-8 text-center text-text-muted">Ni najdenih semestrov.</div>
           ) : (
             availableSemesters.map(s => renderCard(
+              s,
               `${s} semester`,
               `${selectedYear}. letnik`,
               () => { setSelectedSemester(s); setStep('course') },

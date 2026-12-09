@@ -1,0 +1,28 @@
+approval_policy = "on-request"
+default_permissions = "studenthub"
+
+[permissions.studenthub]
+extends = ":workspace"
+
+[permissions.studenthub.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"backend/StudentHubAPI/appsettings.json" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+
+[features]
+hooks = true
+
+[[hooks.PostToolUse]]
+matcher = "^apply_patch$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "node .codex/hooks/lint-changed.mjs"
+timeout = 30
+
+[mcp_servers.playwright]
+command = "cmd.exe"
+args = ["/d", "/c", "npx.cmd", "--yes", "@playwright/mcp@latest", "--headless", "--isolated", "--executable-path", "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"]
+startup_timeout_sec = 60

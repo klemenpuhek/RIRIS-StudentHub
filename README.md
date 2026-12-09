@@ -191,3 +191,23 @@ GitHub Actions zažene preverjanja ob pull requestu v `main` in ob potisku na `m
 - **Test** izvede 8 testov Vitest in 8 testov xUnit ter shrani poročili o pokritosti kot artefakta.
 - **Publish image** iz backend artefakta pripravi Docker sliko in jo objavi v GitHub Container Registry.
 - **Deploy** sproži namestitev te slike na Renderju in objavi frontend artefakt na Cloudflare Pages. Objava se izvede samo ob potisku na `main` po uspešnih preverjanjih in uporablja GitHub okolje `production`.
+
+## Agentno programiranje
+
+Za delo na projektu uporabljamo Codex CLI. Iz korena repozitorija ga
+v Windows PowerShellu zaženemo z:
+
+```powershell
+npx.cmd --yes @openai/codex@0.175.0
+```
+
+- `AGENTS.md` vsebuje projektni kontekst, ukaze za preverjanje in varnostna pravila.
+- `.agents/skills/` vsebuje skilla `studenthub-tests` in `studenthub-adr`.
+- `.codex/config.toml` določa dovoljenja, ESLint hook in Playwright MCP.
+  Nastavitev Playwrighta uporablja Brave na Windowsu. Po potrebi prilagodi
+  pot `--executable-path` svoji namestitvi.
+- `.codex/rules/` vsebuje pravila za omejevanje ukazov.
+- `.codex/hooks/lint-changed.mjs` po urejanju z `apply_patch` preveri spremenjene
+  frontend datoteke z ESLintom.
+- `docs/specs/001-brisanje-iskanja/` vsebuje specifikacijo, tehnični načrt
+  in seznam nalog za brisanje iskanja v katalogu.
