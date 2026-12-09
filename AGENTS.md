@@ -51,6 +51,8 @@ Enotski testi ne potrebujejo zagnanega API-ja, baze ali Supabase. Na Windowsu up
 - Za frontend zahteve uporabi obstoječi `apiFetch`, za SignalR URL pa `apiUrl`. Ohrani obstoječa sporočila v slovenščini.
 - Ohrani razdelitev API-ja na končne točke, obdelovalnike in podatkovni sloj. Test postavi v zbirko za ustrezen del projekta.
 - Delaj na namenski veji in pošlji spremembe v `main` prek PR-ja. V opisu PR-ja zapiši izvedena preverjanja.
+- Pred začetkom preveri trenutno vejo. Če je uporabnik za nalogo že pripravil namensko vejo, nadaljuj na njej.
+- Če peskovnik prepreči namestitev odvisnosti, navedi ukaz, ki ga mora uporabnik izvesti lokalno. Ko je namestitev končana, preveri spremembe v `package.json` in `pnpm-lock.yaml` ter ponovi preverjanja.
 
 ## Varnostne omejitve
 
